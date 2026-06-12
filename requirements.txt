@@ -1,0 +1,10 @@
+# ── GST GSTR-2B Automation Dependencies ──────────────────────
+# Install:  pip install -r requirements.txt
+# Then run: playwright install chromium
+
+pandas>=2.0
+openpyxl>=3.1          # Excel read/write engine for pandas
+playwright>=1.40       # Browser automation for GST portal
+yagmail>=0.15          # Gmail sending (uses App Passwords)
+curl_cffi>=0.7         # HTTP client with browser TLS impersonation
+pywebview>=4.4         # Native desktop GUI wrapper

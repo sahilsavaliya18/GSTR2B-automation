@@ -1,0 +1,258 @@
+# GitHub Repository Setup — Project Restructuring
+
+Restructure the GSTR-2B Automation project for a clean, professional GitHub repository with proper folder organization, documentation, and client data privacy.
+
+## User Review Required
+
+> [!IMPORTANT]
+> **Repository Name & Visibility** — I suggest naming the repo `gstr2b-automation`. Should it be **public** or **private**? If public, the `.gitignore` and data-scrubbing steps below are critical.
+
+> [!IMPORTANT]
+> **Credentials in `config.py`** — Your Gmail address (`sahilsavliya18@gmail.com`) and App Password (`gxma lyhr juok frus`) are hardcoded in [config.py](file:///d:/OneDrive/Desktop/pinecode%20rsi/GST/SCRIPT/config.py#L28-L29). These **must be removed** before pushing. I'll replace them with environment variable references and a `.env.example` template.
+
+> [!WARNING]
+> **Client Data at Risk** — The following files/folders contain sensitive client data (GSTINs, passwords, email addresses, downloaded returns):
+> - `WORKING/GST_REGISTER.xlsx` — contains all 352 client usernames, passwords, GSTINs, emails
+> - `ALL_CLIENTS/` — contains client folders with downloaded GSTR-2B data
+> - `NEW_CLIENTS/` — may contain client data
+> - `logs/` — run logs contain GSTINs, client names, auth tokens
+> - `logs/sessions/` — cached session data
+> - `APP/.run_payload.json` — contains Gmail credentials and runtime payloads
+> - `WORKING/prompt.sty` — your original project prompt (mentions specific email)
+>
+> **All of these will be `.gitignore`d and never committed.**
+
+## Open Questions
+
+1. **License** — Do you want to add a license? MIT (open) or keep it proprietary (no license file)?
+2. **Python version** — What Python version are you using? I'll add it to the README.
+3. **`desktop_app.py` duplicate** — There's a `desktop_app.py` at the project root AND inside `APP/`. The root one appears to be a stale copy. Can I delete it?
+
+---
+
+## Current Project Structure (messy)
+
+```
+GST/
+├── ALL_CLIENTS/           ← Client data (SENSITIVE)
+├── APP/
+│   ├── desktop_app.py     ← Desktop GUI entry point
+│   └── .run_payload.json  ← Runtime payload (SENSITIVE)
+├── FRONTEND/
+│   ├── frontend.html
+│   ├── frontend.css
+│   └── frontend.js
+├── SCRIPT/
+│   ├── config.py          ← Hardcoded credentials (DANGER)
+│   ├── main.py            ← Orchestrator
+│   ├── gst_portal.py      ← Browser automation
+│   ├── gst_api.py         ← API client
+│   ├── json_to_excel.py   ← JSON→Excel converter
+│   ├── email_sender.py    ← Email dispatch
+│   ├── file_manager.py    ← File/folder operations
+│   ├── run_log.py         ← Logging
+│   ├── run_report.py      ← Post-run Excel report
+│   ├── fix_json_to_excel.py  ← Dev-only fix script (DELETE)
+│   ├── requirements.txt
+│   ├── captured_apis/     ← Dev artifacts (DELETE)
+│   └── __pycache__/       ← Python cache (GITIGNORE)
+├── WORKING/
+│   ├── GST_REGISTER.xlsx  ← Client credentials (SENSITIVE)
+│   └── prompt.sty         ← Original dev prompt (DELETE)
+├── NEW_CLIENTS/           ← Empty staging folder
+├── _devtools_capture/     ← Empty dev folder (DELETE)
+├── _temp_downloads/       ← Empty temp folder (DELETE)
+├── build/                 ← PyInstaller artifacts (GITIGNORE)
+├── dist/                  ← PyInstaller output (GITIGNORE)
+├── logs/                  ← Runtime logs (SENSITIVE)
+├── FOLDERS.py             ← Standalone at root (RELOCATE)
+├── build.py               ← Build script
+├── clean.py               ← Dev cleanup script (DELETE)
+├── desktop_app.py         ← Duplicate of APP/desktop_app.py? (DELETE)
+├── GSTR2B_Automation.spec ← PyInstaller spec (GITIGNORE)
+└── README.md              ← Existing README
+```
+
+---
+
+## Proposed Clean Structure
+
+```
+gstr2b-automation/
+├── src/
+│   ├── app/
+│   │   └── desktop_app.py        ← Desktop GUI entry point
+│   ├── core/
+│   │   ├── __init__.py
+│   │   ├── config.py             ← Cleaned (env vars, no secrets)
+│   │   ├── main.py               ← Orchestrator
+│   │   ├── gst_portal.py         ← Browser automation (Playwright)
+│   │   ├── gst_api.py            ← API client (curl_cffi)
+│   │   ├── json_to_excel.py      ← JSON → Excel converter
+│   │   ├── email_sender.py       ← Gmail dispatch
+│   │   ├── file_manager.py       ← File/folder operations
+│   │   ├── run_log.py            ← Logging setup
+│   │   ├── run_report.py         ← Post-run Excel report
+│   │   └── folders.py            ← Client folder generator (moved from root)
+│   └── frontend/
+│       ├── frontend.html
+│       ├── frontend.css
+│       └── frontend.js
+├── data/                         ← GITIGNORED — user creates locally
+│   ├── clients/                  ← Replaces ALL_CLIENTS/
+│   └── working/                  ← Replaces WORKING/ (user puts Excel here)
+├── logs/                         ← GITIGNORED — auto-created at runtime
+├── .env.example                  ← Template for credentials
+├── .gitignore                    ← Comprehensive ignore rules
+├── build.py                      ← PyInstaller build script
+├── requirements.txt              ← Moved from SCRIPT/ to root
+├── README.md                     ← Clean, professional README
+└── LICENSE                       ← Optional
+```
+
+---
+
+## Proposed Changes
+
+### Phase 1: Data Privacy & `.gitignore`
+
+#### [NEW] `.gitignore`
+
+Comprehensive gitignore covering:
+- All client data directories (`data/`, `ALL_CLIENTS/`, `NEW_CLIENTS/`)
+- All working files (`WORKING/`, `*.xlsx` in data dirs)
+- Runtime artifacts (`logs/`, `*.log`, `*.csv`, `sessions/`)
+- Credentials (`.env`, `.run_payload.json`)
+- Build artifacts (`build/`, `dist/`, `*.spec`, `__pycache__/`)
+- Dev artifacts (`_devtools_capture/`, `_temp_downloads/`, `captured_apis/`)
+- OS files (`.DS_Store`, `Thumbs.db`)
+
+#### [NEW] `.env.example`
+
+Template file showing required environment variables:
+```env
+# Gmail credentials for automated mailing
+GMAIL_USER=your-email@gmail.com
+GMAIL_APP_PASSWORD=xxxx xxxx xxxx xxxx
+
+# Paths (optional, defaults shown)
+EXCEL_PATH=./data/working/GST_REGISTER.xlsx
+BASE_CLIENTS_PATH=./data/clients
+```
+
+#### [MODIFY] [config.py](file:///d:/OneDrive/Desktop/pinecode%20rsi/GST/SCRIPT/config.py)
+
+- Remove all hardcoded credentials (Gmail, paths)
+- Load from environment variables / `.env` file with `os.getenv()`
+- Use relative paths with fallbacks instead of absolute `D:\` paths
+
+---
+
+### Phase 2: Folder Restructuring
+
+#### Files to MOVE
+
+| Current Location | New Location | Reason |
+|---|---|---|
+| `SCRIPT/*.py` (all 9 core files) | `src/core/` | Group all backend logic |
+| `APP/desktop_app.py` | `src/app/desktop_app.py` | Separate GUI from logic |
+| `FRONTEND/*` | `src/frontend/` | Standard naming |
+| `FOLDERS.py` | `src/core/folders.py` | Was orphaned at root |
+| `SCRIPT/requirements.txt` | `requirements.txt` (root) | Standard Python convention |
+
+#### Files to DELETE (dev artifacts, not needed in repo)
+
+| File | Reason |
+|---|---|
+| `SCRIPT/fix_json_to_excel.py` | One-time dev fix script |
+| `SCRIPT/captured_apis/` | Dev debugging artifacts |
+| `WORKING/prompt.sty` | Original development prompt — personal |
+| `clean.py` | Dev cleanup script with hardcoded paths |
+| `desktop_app.py` (root) | Stale duplicate of `APP/desktop_app.py` |
+| `_devtools_capture/` | Empty dev folder |
+| `_temp_downloads/` | Empty temp folder |
+
+#### Directories to GITIGNORE (keep locally, never commit)
+
+| Directory | Contains |
+|---|---|
+| `ALL_CLIENTS/` | Client GSTR-2B downloads |
+| `NEW_CLIENTS/` | Client staging folder |
+| `WORKING/` | `GST_REGISTER.xlsx` with credentials |
+| `logs/` | Runtime logs with GSTINs & tokens |
+| `build/`, `dist/` | PyInstaller output |
+
+---
+
+### Phase 3: Import Path Updates
+
+After moving files, all internal imports need updating:
+
+#### [MODIFY] `src/core/main.py`
+- Update `from run_log import ...` → `from core.run_log import ...`
+- Update `import config` → `from core import config`
+- Same for all other internal imports
+
+#### [MODIFY] `src/app/desktop_app.py`
+- Update `sys.path` logic to point to `src/core/` instead of `SCRIPT/`
+- Update `import FOLDERS` → `from core.folders import create_client_folders`
+
+#### [MODIFY] `src/core/config.py`
+- Use `os.getenv()` for all sensitive values
+- Use relative `Path` objects instead of hardcoded absolute paths
+
+#### [MODIFY] `build.py`
+- Update `--add-data` paths to use `src/` structure
+
+---
+
+### Phase 4: README
+
+#### [NEW/OVERWRITE] `README.md`
+
+Clean, professional README with:
+
+1. **Project title + one-line description**
+2. **Features** — bullet list (auto-login, API download, Excel generation, email dispatch, IMS detection)
+3. **Screenshots** — placeholder for UI screenshot
+4. **Prerequisites** — Python 3.10+, Playwright, Gmail App Password
+5. **Installation** — clone, venv, pip install, playwright install
+6. **Configuration** — `.env` setup with table of variables
+7. **Usage** — Desktop app launch + CLI flags
+8. **Project Structure** — tree diagram
+9. **How It Works** — brief architecture overview
+10. **Troubleshooting** — common errors (CAPTCHA timeout, IMS required, MergedCell)
+11. **Contributing** — basic guidelines
+12. **Disclaimer** — "not affiliated with GSTN"
+
+---
+
+### Phase 5: Git Init & First Commit
+
+1. `git init` in the project root
+2. Stage only code files (`.gitignore` prevents data leaks)
+3. Verify with `git status` that no sensitive files are staged
+4. First commit: `Initial commit: GSTR-2B Automation v1.0`
+
+---
+
+## Verification Plan
+
+### Manual Verification
+1. **Privacy audit** — Run `git status` after staging to confirm:
+   - ❌ No `.xlsx` files with client data
+   - ❌ No `logs/` files with GSTINs/tokens
+   - ❌ No `.env` with real credentials
+   - ❌ No `ALL_CLIENTS/` folder
+   - ✅ Only source code, `.env.example`, README, requirements
+2. **Import check** — Run `python src/app/desktop_app.py` after restructuring to confirm app still works
+3. **Build check** — Run `python build.py` to confirm PyInstaller still works
+
+### Automated Tests
+```bash
+# After restructuring, verify app launches:
+python src/app/desktop_app.py
+
+# Verify no sensitive data in staged files:
+git diff --cached --name-only | findstr /I "xlsx json log csv env"
+```

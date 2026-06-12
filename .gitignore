@@ -1,0 +1,38 @@
+# Client Data (NEVER COMMIT)
+ALL_CLIENTS/
+NEW_CLIENTS/
+data/
+WORKING/
+*.xlsx
+*.json
+
+# Logs & Runtime
+logs/
+*.log
+*.csv
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Environments & Credentials
+.env
+.venv/
+env/
+venv/
+APP/.run_payload.json
+
+# Build Artifacts
+build/
+dist/
+*.spec
+
+# Dev / Temporary
+_devtools_capture/
+_temp_downloads/
+captured_apis/
+
+# OS Files
+.DS_Store
+Thumbs.db

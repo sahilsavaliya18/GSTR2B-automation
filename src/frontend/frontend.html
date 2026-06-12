@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GSTR-2B Fetch Software</title>
+  <link rel="stylesheet" href="frontend.css">
+</head>
+<body>
+  <main class="page-shell">
+    <header class="page-header">
+      <h1>GSTR-2B Fetch Setup</h1>
+    </header>
+
+    <section class="notice-bar" aria-live="polite">
+      Select financial year, quarter, or period before starting GSTR-2B fetch.
+    </section>
+
+    <section class="period-panel" aria-label="GSTR-2B period selector">
+      <div class="config-section">
+        <div class="field-topline">
+          <label for="excelPathInput">Client Register Excel Path<span>*</span></label>
+        </div>
+        <div class="file-picker-group">
+          <input type="text" id="excelPathInput" class="text-input" value="" placeholder="e.g. D:\path\to\GST_REGISTER.xlsx">
+          <button type="button" id="browseButton" class="secondary-action">Browse</button>
+          <input type="file" id="filePicker" accept=".xlsx, .xls" style="display: none;">
+        </div>
+      </div>
+
+      <div class="config-section" style="margin-top: 1rem;">
+        <div class="field-topline">
+          <label for="rootFolderInput">Client Output Directory<span>*</span></label>
+        </div>
+        <div class="file-picker-group">
+          <input type="text" id="rootFolderInput" class="text-input" value="" placeholder="Select folder where clients should be saved...">
+          <button type="button" id="browseFolderButton" class="secondary-action">Browse</button>
+          <button type="button" id="generateFoldersButton" class="secondary-action">Generate Folders</button>
+        </div>
+      </div>
+
+
+      <div class="period-grid">
+        <div class="period-field" data-field="financialYear">
+          <div class="field-topline">
+            <label for="financialYearButton">Financial Year<span>*</span></label>
+            <label class="toggle-control">
+              <input type="checkbox" id="financialYearToggle" aria-label="Activate financial year">
+              <span></span>
+            </label>
+          </div>
+          <button type="button" class="select-button" id="financialYearButton" aria-haspopup="listbox" aria-expanded="false">
+            Select financial year
+          </button>
+          <div class="dropdown-menu" id="financialYearMenu" role="listbox"></div>
+        </div>
+
+        <div class="period-field" data-field="quarter">
+          <div class="field-topline">
+            <label for="quarterButton">Quarter<span>*</span></label>
+            <label class="toggle-control">
+              <input type="checkbox" id="quarterToggle" aria-label="Activate quarter" disabled>
+              <span></span>
+            </label>
+          </div>
+          <button type="button" class="select-button" id="quarterButton" aria-haspopup="listbox" aria-expanded="false" disabled>
+            Select quarter
+          </button>
+          <div class="dropdown-menu" id="quarterMenu" role="listbox"></div>
+        </div>
+
+        <div class="period-field" data-field="period">
+          <div class="field-topline">
+            <label for="periodButton">Period<span>*</span></label>
+            <label class="toggle-control">
+              <input type="checkbox" id="periodToggle" aria-label="Activate period" disabled>
+              <span></span>
+            </label>
+          </div>
+          <button type="button" class="select-button" id="periodButton" aria-haspopup="listbox" aria-expanded="false" disabled>
+            Select period
+          </button>
+          <div class="dropdown-menu" id="periodMenu" role="listbox"></div>
+        </div>
+      </div>
+
+      <div class="mailing-section">
+        <div class="field-topline">
+          <label for="automateMailingToggle">Automate Mailing</label>
+          <label class="toggle-control">
+            <input type="checkbox" id="automateMailingToggle" aria-label="Activate mailing">
+            <span></span>
+          </label>
+        </div>
+        <div class="mailing-fields" id="mailingFields" style="display: none;">
+          <div class="email-credentials-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="email-input-group">
+              <div class="field-topline">
+                <label for="gmailAddress">Gmail Address</label>
+              </div>
+              <input type="email" id="gmailAddress" class="text-input" placeholder="e.g. yourname@gmail.com">
+            </div>
+            <div class="email-input-group">
+              <div class="field-topline">
+                <label for="gmailAppPassword">App Password</label>
+              </div>
+              <input type="password" id="gmailAppPassword" class="text-input" placeholder="16-character app password">
+            </div>
+          </div>
+          
+          <div class="email-input-group" style="margin-top: 1rem;">
+            <div class="field-topline">
+              <label for="emailSubject">Email Subject</label>
+            </div>
+            <input type="text" id="emailSubject" class="text-input" value="">
+          </div>
+          <div class="email-input-group">
+            <div class="field-topline">
+              <label for="emailBody">Email Body</label>
+              <button type="button" class="secondary-action small-action" id="resetEmailButton">Reset to Default</button>
+            </div>
+            <textarea id="emailBody" class="text-input textarea-input" rows="7"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-band">
+        <div>
+          <p class="result-title">Resolved Fetch Periods</p>
+          <div class="period-chips" id="periodChips" aria-live="polite"></div>
+        </div>
+        <button type="button" class="primary-action" id="fetchButton" disabled>
+          Fetch GSTR-2B
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script src="frontend.js"></script>
+</body>
+</html>
